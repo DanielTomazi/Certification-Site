@@ -19,6 +19,7 @@ Portfólio interativo com todos os cursos e trilhas que concluí na Alura: **51 
 - [Estrutura do projeto](#estrutura-do-projeto)
 - [Como rodar](#como-rodar)
 - [Como adicionar um curso](#como-adicionar-um-curso)
+- [Deploy na Vercel](#deploy-na-vercel)
 - [Publicar no GitHub Pages](#publicar-no-github-pages)
 
 ## Tour pela aplicação
@@ -175,6 +176,17 @@ Todos os dados ficam em [`src/app/core/data/catalog.data.ts`](src/app/core/data/
 Totais, gráficos, filtros, cronogramas e linha do tempo são recalculados automaticamente. O TypeScript aponta erro se alguma chave estiver errada.
 
 Para exibir GitHub, LinkedIn e e-mail no rodapé, preencha `PROFILE.links` no mesmo arquivo. Links vazios ficam ocultos.
+
+## Deploy na Vercel
+
+O arquivo [`vercel.json`](vercel.json) já traz toda a configuração:
+
+- instala com `npm ci`, roda `npm run build` e publica `dist/certification-site/browser`;
+- redireciona qualquer rota para o `index.html`, então endereços como `/cursos/...` ou `/trilhas/java` funcionam ao recarregar ou abrir um link direto;
+- guarda JS e CSS em cache por um ano (os nomes têm hash e mudam a cada build) e nunca guarda o `index.html`;
+- adiciona cabeçalhos básicos de segurança.
+
+Para publicar, importe o repositório em [vercel.com/new](https://vercel.com/new) e clique em **Deploy**, sem alterar nada. Cada push na `main` gera um novo deploy, e cada pull request ganha uma URL de prévia.
 
 ## Publicar no GitHub Pages
 
