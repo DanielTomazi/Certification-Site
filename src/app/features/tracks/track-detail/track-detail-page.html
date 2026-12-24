@@ -1,0 +1,104 @@
+@for (t of trackList(); track t.id) {
+  <div [style.--c]="color()">
+    <!-- Cabeçalho -->
+    <section class="head">
+      <div class="head-glow" aria-hidden="true"></div>
+      <div class="container">
+        <nav class="crumbs" aria-label="Você está em">
+          <a routerLink="/trilhas"><app-icon name="arrow-left" [size]="14" /> Trilhas</a>
+          <span>/</span>
+          <span class="muted">{{ t.shortName }}</span>
+        </nav>
+
+        <div class="head-grid">
+          <div class="head-copy" [attr.data-key]="t.id">
+            <div class="badge-row">
+              <app-tech-badge [id]="t.tech" size="xl" />
+              <span class="status"><app-icon name="check" [size]="13" /> Trilha concluída</span>
+            </div>
+            <h1>{{ t.name }}</h1>
+            <p class="soft">{{ t.description }}</p>
+            <ul class="skills">
+              @for (s of t.skills; track s) {
+                <li>{{ s }}</li>
+              }
+            </ul>
+          </div>
+
+          <dl class="stats">
+            <div><dt>Cursos</dt><dd class="mono"><span [appCountUp]="t.courses.length" [duration]="900"></span></dd></div>
+            <div><dt>Horas</dt><dd class="mono"><span [appCountUp]="t.hours" [duration]="1100"></span>h</dd></div>
+            <div><dt>Dias de estudo</dt><dd class="mono"><span [appCountUp]="days()" [duration]="1100"></span></dd></div>
+            <div><dt>Conclusão</dt><dd>{{ fmtMonth(t.end) }}</dd></div>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <!-- Cronograma (Gantt) -->
+    <section class="container block">
+      <div class="panel gantt" appReveal>
+        <div class="block-head">
+          <h2 class="panel-title"><app-icon name="calendar" [size]="17" /> Cronograma da trilha</h2>
+          <span class="muted small">{{ fmt(t.start) }} a {{ fmt(t.end) }}</span>
+        </div>
+        <div class="gantt-body">
+          @for (b of gantt().bars; track b.course.slug; let i = $index) {
+            <a class="g-row" [routerLink]="['/cursos', b.course.slug]">
+              <span class="g-label">{{ b.course.title }}</span>
+              <span class="g-track">
+                <span
+                  class="g-bar"
+                  [style.left.%]="b.left"
+                  [style.width.%]="b.width"
+                  [style.animation-delay.ms]="i * 70"
+                  [attr.title]="fmt(b.course.start) + ' a ' + fmt(b.course.end)"
+                ></span>
+              </span>
+            </a>
+          }
+          <div class="g-axis" aria-hidden="true">
+            <span class="g-label"></span>
+            <span class="g-track">
+              @for (tk of gantt().ticks; track tk.p) {
+                <span class="tick mono" [style.left.%]="tk.p">{{ tk.label }}</span>
+              }
+            </span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Linha do tempo dos cursos -->
+    <section class="container block">
+      <h2 class="section-title" appReveal>Cursos da trilha</h2>
+      <ol class="steps">
+        @for (c of t.courses; track c.slug; let i = $index; let last = $last) {
+          <li appReveal [revealDelay]="i * 60">
+            <span class="node mono">{{ i + 1 }}</span>
+            <a class="step-card" [routerLink]="['/cursos', c.slug]">
+              <div>
+                <h3>{{ c.title }}</h3>
+                <span class="muted small">Concluído em {{ fmt(c.end) }}</span>
+              </div>
+              <span class="hours mono">{{ c.hours }}h</span>
+              <app-icon name="arrow-up-right" class="go" />
+            </a>
+          </li>
+        }
+      </ol>
+    </section>
+
+    <!-- Outras trilhas -->
+    <section class="container block pager">
+      <a class="pager-card" [routerLink]="['/trilhas', siblings().prev.id]">
+        <span class="muted small"><app-icon name="arrow-left" [size]="14" /> Trilha anterior</span>
+        <strong>{{ siblings().prev.shortName }}</strong>
+      </a>
+      <a class="pager-card next" [routerLink]="['/trilhas', siblings().next.id]">
+        <span class="muted small">Próxima trilha <app-icon name="arrow-right" [size]="14" /></span>
+        <strong>{{ siblings().next.shortName }}</strong>
+      </a>
+    </section>
+  </div>
+}

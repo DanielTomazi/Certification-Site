@@ -1,0 +1,121 @@
+@if (ui.paletteOpen()) {
+  <div class="backdrop" (click)="ui.closePalette()"></div>
+  <div class="palette" role="dialog" aria-modal="true" aria-label="Busca rápida" (keydown)="onKeydown($event)">
+    <div class="search">
+      <app-icon name="search" [size]="20" />
+      <input
+        #input
+        type="text"
+        placeholder="Busque cursos, trilhas, páginas ou ações…"
+        [value]="query()"
+        (input)="query.set($any($event.target).value)"
+        role="combobox"
+        aria-expanded="true"
+        aria-controls="palette-list"
+        [attr.aria-activedescendant]="active() ? 'opt-' + activeIndex() : null"
+        autocomplete="off"
+        spellcheck="false"
+      />
+      <button type="button" class="esc" (click)="ui.closePalette()" aria-label="Fechar busca"><kbd>Esc</kbd></button>
+    </div>
+
+    <div class="body">
+      <div class="list" id="palette-list" role="listbox" #list>
+        @for (g of groups(); track g.group) {
+          <div class="group" role="group" [attr.aria-label]="g.group">
+            <div class="group-label">{{ g.group }}</div>
+            @for (item of g.items; track item.id) {
+              @let i = flatIndex(item);
+              <button
+                type="button"
+                class="item"
+                role="option"
+                [id]="'opt-' + i"
+                [attr.data-index]="i"
+                [attr.aria-selected]="i === activeIndex()"
+                [class.active]="i === activeIndex()"
+                (mousemove)="i !== activeIndex() && activeIndex.set(i)"
+                (click)="execute(item)"
+              >
+                @if (item.course) {
+                  <app-tech-badge [id]="item.course.tech" size="sm" />
+                } @else if (item.track) {
+                  <app-tech-badge [id]="item.track.tech" size="sm" />
+                } @else {
+                  <span class="ico"><app-icon [name]="item.icon!" [size]="15" /></span>
+                }
+                <span class="text">
+                  <span class="label"><app-highlight [text]="item.label" [indices]="item.indices" /></span>
+                  <span class="hint">{{ item.hint }}</span>
+                </span>
+                @if (item.shortcut) {
+                  <span class="shortcut">
+                    @for (k of item.shortcut.split(' '); track $index) {
+                      <kbd>{{ k }}</kbd>
+                    }
+                  </span>
+                } @else {
+                  <app-icon class="go" name="arrow-right" [size]="15" />
+                }
+              </button>
+            }
+          </div>
+        } @empty {
+          <div class="empty">
+            <app-icon name="search" [size]="28" />
+            <p>Nada encontrado para <strong>“{{ query() }}”</strong></p>
+            <span class="muted">Tente outro termo, como “java”, “html” ou “excel”.</span>
+          </div>
+        }
+      </div>
+
+      <!-- Pré-visualização do item ativo (desktop) -->
+      <aside class="preview" aria-live="polite">
+        @if (active(); as a) {
+          @if (a.course; as c) {
+            <div class="pv" [style.--c]="catalog.tech[c.tech].color">
+              <app-tech-badge [id]="c.tech" size="lg" />
+              <h3>{{ c.title }}</h3>
+              <span class="pill" [style.--c]="catalog.areas[c.area].color">{{ catalog.areas[c.area].label }}</span>
+              <dl>
+                <div><dt>Conclusão</dt><dd>{{ fmtDate(c.end) }}</dd></div>
+                <div><dt>Carga horária</dt><dd>{{ c.hours }}h</dd></div>
+                <div><dt>Tecnologia</dt><dd>{{ catalog.tech[c.tech].label }}</dd></div>
+                <div><dt>Trilha</dt><dd>{{ c.track ? catalog.track(c.track)!.shortName : 'Curso avulso' }}</dd></div>
+              </dl>
+            </div>
+          } @else if (a.track; as t) {
+            <div class="pv" [style.--c]="catalog.tech[t.tech].color">
+              <app-tech-badge [id]="t.tech" size="lg" />
+              <h3>{{ t.name }}</h3>
+              <p class="muted">{{ t.description }}</p>
+              <dl>
+                <div><dt>Cursos</dt><dd>{{ t.courses.length }}</dd></div>
+                <div><dt>Carga horária</dt><dd>{{ t.hours }}h</dd></div>
+                <div><dt>Período</dt><dd>{{ fmtMonth(t.start) }} a {{ fmtMonth(t.end) }}</dd></div>
+              </dl>
+            </div>
+          } @else {
+            <div class="pv generic">
+              <span class="big-ico"><app-icon [name]="a.icon!" [size]="26" /></span>
+              <h3>{{ a.label }}</h3>
+              <p class="muted">{{ a.hint }}</p>
+              @if (a.shortcut) {
+                <p class="muted sc">Atalho:
+                  @for (k of a.shortcut.split(' '); track $index) {<kbd>{{ k }}</kbd>}
+                </p>
+              }
+            </div>
+          }
+        }
+      </aside>
+    </div>
+
+    <footer class="foot">
+      <span><kbd>↑</kbd><kbd>↓</kbd> navegar</span>
+      <span><kbd>Enter</kbd> abrir</span>
+      <span><kbd>Esc</kbd> fechar</span>
+      <span class="count mono">{{ total() }} resultados</span>
+    </footer>
+  </div>
+}

@@ -1,0 +1,59 @@
+<footer class="footer">
+  <div class="container">
+    <div class="cta">
+      <div>
+        <h2>Vamos construir algo <span class="serif-accent gradient-text">juntos?</span></h2>
+        <p class="soft">Todos os certificados podem ser verificados diretamente na plataforma emissora.</p>
+      </div>
+      <div class="cta-actions">
+        <a class="btn btn--primary" [href]="catalog.profile.certificateUrl" target="_blank" rel="noopener">
+          <app-icon name="shield" /> Verificar certificados
+        </a>
+        <button type="button" class="btn btn--ghost" (click)="share.exportCsv()">
+          <app-icon name="download" /> Exportar CSV
+        </button>
+      </div>
+    </div>
+
+    <div class="cols">
+      <div class="about">
+        <a routerLink="/" class="brand">
+          <span class="brand-mark">DT</span>
+          <strong>{{ catalog.profile.name }}</strong>
+        </a>
+        <p class="muted">{{ catalog.profile.headline }}</p>
+        @if (socials().length) {
+          <div class="socials">
+            @for (s of socials(); track s.href) {
+              <a class="btn btn--subtle btn--icon" [href]="s.href" target="_blank" rel="noopener" [attr.aria-label]="s.label">
+                <app-icon [name]="s.icon" />
+              </a>
+            }
+          </div>
+        }
+      </div>
+
+      <nav aria-label="Rodapé">
+        <h3>Explorar</h3>
+        <a routerLink="/">Início</a>
+        <a routerLink="/trilhas">Trilhas</a>
+        <a routerLink="/cursos">Cursos</a>
+        <a routerLink="/jornada">Jornada</a>
+      </nav>
+
+      <div class="links">
+        <h3>Ferramentas</h3>
+        <button type="button" (click)="ui.openPalette()">Busca rápida <kbd>Ctrl K</kbd></button>
+        <button type="button" (click)="ui.openShortcuts()">Atalhos de teclado <kbd>?</kbd></button>
+        <button type="button" (click)="share.copyLink()">Copiar link da página</button>
+      </div>
+    </div>
+
+    <div class="bottom">
+      <span class="muted">© {{ year }} {{ catalog.profile.name }}. Feito com Angular.</span>
+      <button type="button" class="top" (click)="toTop()">
+        Voltar ao topo <app-icon name="arrow-up" [size]="15" />
+      </button>
+    </div>
+  </div>
+</footer>

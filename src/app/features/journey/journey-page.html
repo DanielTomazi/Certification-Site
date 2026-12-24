@@ -1,0 +1,144 @@
+<section class="page-head">
+  <div class="container">
+    <span class="kicker" appReveal>Estatísticas e linha do tempo</span>
+    <h1 appReveal [revealDelay]="60">A <span class="serif-accent gradient-text">jornada</span> em dados</h1>
+    <p class="soft" appReveal [revealDelay]="120">
+      Como os estudos evoluíram ao longo do tempo: ritmo, intensidade, áreas e marcos importantes.
+    </p>
+
+    <div class="facts">
+      @for (f of facts; track f.label; let i = $index) {
+        <div class="fact" appReveal [revealDelay]="140 + i * 70">
+          <span class="fact-ico"><app-icon [name]="f.icon" [size]="17" /></span>
+          <strong class="mono"><span [appCountUp]="f.value"></span>{{ f.suffix }}</strong>
+          <span class="fact-label">{{ f.label }}</span>
+          <span class="muted fact-hint">{{ f.hint }}</span>
+        </div>
+      }
+    </div>
+  </div>
+</section>
+
+<!-- Horas acumuladas -->
+<section class="container block">
+  <div class="panel" appReveal>
+    <div class="panel-head">
+      <h2 class="panel-title"><app-icon name="trend" /> Horas acumuladas</h2>
+      <span class="muted small">Cada degrau é um certificado. Clique para abrir o curso.</span>
+    </div>
+    @defer (on viewport) {
+      <app-cumulative-chart />
+    } @placeholder {
+      <div class="skeleton" style="height: 320px"></div>
+    }
+  </div>
+</section>
+
+<!-- Calendário + rosca -->
+<section class="container block two">
+  <div class="panel" appReveal>
+    <div class="panel-head">
+      <h2 class="panel-title"><app-icon name="calendar" /> Calendário de conclusões</h2>
+    </div>
+    @defer (on viewport) {
+      <app-activity-heatmap />
+    } @placeholder {
+      <div class="skeleton" style="height: 190px"></div>
+    }
+  </div>
+
+  <div class="panel" appReveal [revealDelay]="80">
+    <div class="panel-head">
+      <h2 class="panel-title"><app-icon name="layers" /> Horas por área</h2>
+      <span class="muted small">Clique para filtrar os cursos</span>
+    </div>
+    @defer (on viewport) {
+      <app-area-donut />
+    } @placeholder {
+      <div class="skeleton" style="height: 220px"></div>
+    }
+  </div>
+</section>
+
+<!-- Tecnologias -->
+<section class="container block">
+  <div class="panel" appReveal>
+    <div class="panel-head">
+      <h2 class="panel-title"><app-icon name="zap" /> Horas por tecnologia</h2>
+      <span class="muted small">{{ catalog.byTech.length }} tecnologias</span>
+    </div>
+    <ul class="tech-bars">
+      @for (t of catalog.byTech; track t.id; let i = $index) {
+        <li>
+          <a [routerLink]="['/cursos']" [queryParams]="{ tech: t.id }" [style.--c]="catalog.tech[t.id].color" [style.--i]="i">
+            <span class="tb-label">
+              <app-tech-badge [id]="t.id" size="sm" />
+              {{ catalog.tech[t.id].label }}
+            </span>
+            <span class="tb-track"><span class="tb-fill" [style.--w]="(t.hours / maxTech) * 100 + '%'"></span></span>
+            <span class="tb-val mono">{{ t.hours }}h</span>
+            <span class="tb-count muted">{{ t.count }} {{ t.count === 1 ? 'curso' : 'cursos' }}</span>
+          </a>
+        </li>
+      }
+    </ul>
+  </div>
+</section>
+
+<!-- Linha do tempo por ano -->
+<section class="section">
+  <div class="container">
+    <app-section-heading
+      kicker="Linha do tempo"
+      title="Ano a ano"
+      description="Os principais marcos de cada ano de estudo."
+    />
+    <ol class="years">
+      @for (y of catalog.years; track y.year; let first = $first) {
+        <li class="year" appReveal>
+          <div class="year-side">
+            <span class="year-num mono">{{ y.year }}</span>
+            <span class="node"><app-icon [name]="first ? 'flag' : 'check'" [size]="16" /></span>
+          </div>
+          <div class="year-card">
+            <div class="year-head">
+              <p class="soft">
+                {{ intro[y.year] }}, com foco em
+                @for (a of y.areas.slice(0, 2); track a.id; let last = $last) {
+                  <strong>{{ catalog.areas[a.id].label }}</strong>{{ last ? '.' : ' e ' }}
+                }
+              </p>
+              <div class="year-nums">
+                <span><b class="mono">{{ y.courses.length }}</b> cursos</span>
+                <span><b class="mono">{{ y.hours }}h</b></span>
+              </div>
+            </div>
+
+            @if (y.tracksCompleted.length || first) {
+              <ul class="milestones">
+                @if (first) {
+                  <li>
+                    <app-icon name="flag" [size]="14" />
+                    <span>Primeiro curso: <strong>{{ catalog.chronological[0].title }}</strong></span>
+                  </li>
+                }
+                @for (t of y.tracksCompleted; track t.id) {
+                  <li>
+                    <app-icon name="award" [size]="14" />
+                    <span>Trilha <a [routerLink]="['/trilhas', t.id]"><strong>{{ t.name }}</strong></a> concluída em {{ fmtMonth(t.end) }}</span>
+                  </li>
+                }
+              </ul>
+            }
+
+            <div class="year-tags">
+              @for (t of y.techs; track t.id) {
+                <span class="tag" [style.--c]="catalog.tech[t.id].color"><i></i>{{ catalog.tech[t.id].label }}<em class="mono">{{ t.hours }}h</em></span>
+              }
+            </div>
+          </div>
+        </li>
+      }
+    </ol>
+  </div>
+</section>

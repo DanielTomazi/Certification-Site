@@ -1,0 +1,88 @@
+<div class="bar">
+  <div class="container inner">
+    <a routerLink="/" class="brand" aria-label="Página inicial">
+      <span class="brand-mark">DT</span>
+      <span class="brand-text">
+        <strong>Daniel Tomazi</strong>
+        <small>Certificações</small>
+      </span>
+    </a>
+
+    <nav class="nav" aria-label="Navegação principal">
+      <span
+        class="indicator"
+        [style.transform]="'translateX(' + indicator().x + 'px)'"
+        [style.width.px]="indicator().w"
+        [class.visible]="indicator().visible"
+      ></span>
+      @for (item of nav; track item.path) {
+        <a
+          #navLink
+          [routerLink]="item.path"
+          routerLinkActive="is-active"
+          [routerLinkActiveOptions]="{ exact: item.exact }"
+          ariaCurrentWhenActive="page"
+        >{{ item.label }}</a>
+      }
+    </nav>
+
+    <div class="actions">
+      <button type="button" class="search-trigger" (click)="ui.openPalette()" aria-label="Abrir busca">
+        <app-icon name="search" [size]="16" />
+        <span class="label">Buscar…</span>
+        <span class="keys"><kbd>{{ isMac ? '⌘' : 'Ctrl' }}</kbd><kbd>K</kbd></span>
+      </button>
+
+      <button
+        type="button"
+        class="btn btn--subtle btn--icon theme"
+        (click)="toggleTheme($event)"
+        [attr.aria-label]="theme.theme() === 'dark' ? 'Ativar tema claro' : 'Ativar tema escuro'"
+      >
+        <span class="theme-icon" [class.is-dark]="theme.theme() === 'dark'">
+          <app-icon name="sun" />
+          <app-icon name="moon" />
+        </span>
+      </button>
+
+      <button
+        type="button"
+        class="btn btn--subtle btn--icon menu-btn"
+        (click)="toggleMenu()"
+        [attr.aria-expanded]="menuOpen()"
+        aria-controls="mobile-menu"
+        [attr.aria-label]="menuOpen() ? 'Fechar menu' : 'Abrir menu'"
+      >
+        <span class="burger" [class.open]="menuOpen()"><i></i><i></i></span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Menu mobile em tela cheia -->
+<div id="mobile-menu" class="sheet" [class.open]="menuOpen()" [attr.aria-hidden]="!menuOpen()" [attr.inert]="menuOpen() ? null : ''">
+  <div class="container sheet-inner">
+    <nav aria-label="Navegação mobile">
+      @for (item of nav; track item.path; let i = $index) {
+        <a
+          [routerLink]="item.path"
+          routerLinkActive="is-active"
+          [routerLinkActiveOptions]="{ exact: item.exact }"
+          [style.--i]="i"
+        >
+          <span class="num mono">0{{ i + 1 }}</span>
+          <span class="txt">{{ item.label }}</span>
+          <app-icon name="arrow-up-right" [size]="22" />
+        </a>
+      }
+    </nav>
+    <div class="sheet-foot" [style.--i]="nav.length">
+      <button type="button" class="btn btn--ghost" (click)="menuOpen.set(false); ui.openPalette()">
+        <app-icon name="search" /> Buscar cursos
+      </button>
+      <a class="btn btn--primary" [href]="catalog.profile.certificateUrl" target="_blank" rel="noopener">
+        <app-icon name="shield" /> Certificado oficial
+      </a>
+    </div>
+  </div>
+</div>

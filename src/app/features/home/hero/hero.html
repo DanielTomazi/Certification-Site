@@ -1,0 +1,88 @@
+<section class="hero">
+  <div class="container inner">
+    <div class="copy">
+      <span class="eyebrow">
+        <span class="live"></span>
+        Em formação contínua desde {{ since }}
+      </span>
+
+      <h1>
+        <span class="line">Olá, sou {{ catalog.profile.firstName }}.</span>
+        <span class="line">Construo software com</span>
+        <span class="line rotator" aria-live="polite">
+          @for (w of [word()]; track w) {
+            <span class="word gradient-text">{{ w }}</span>
+          }
+          <span class="caret" aria-hidden="true"></span>
+        </span>
+      </h1>
+
+      <p class="lead">
+        {{ catalog.profile.name }}, {{ catalog.profile.role.toLowerCase() }}. Aqui estão reunidos
+        todos os meus certificados: <strong>{{ catalog.totalHours }} horas</strong> de estudo em
+        <strong>{{ catalog.courses.length }} cursos</strong> e
+        <strong>{{ catalog.tracks.length }} trilhas</strong>, do hardware ao back-end.
+      </p>
+
+      <div class="cta">
+        <a routerLink="/cursos" class="btn btn--primary">
+          Explorar cursos <app-icon name="arrow-right" />
+        </a>
+        <button type="button" class="btn btn--ghost" (click)="ui.openPalette()">
+          <app-icon name="search" /> Busca rápida <kbd class="k">Ctrl K</kbd>
+        </button>
+      </div>
+
+      <dl class="stats">
+        @for (s of stats; track s.label) {
+          <div class="stat">
+            <dt class="sr-only">{{ s.label }}</dt>
+            <dd>
+              <span class="num mono"><span [appCountUp]="s.value"></span>{{ s.suffix }}</span>
+              <span class="lbl">{{ s.label }}</span>
+            </dd>
+          </div>
+        }
+      </dl>
+    </div>
+
+    <div class="visual" aria-hidden="true">
+      <div class="orbit">
+        @for (ring of rings; track ring.radius) {
+          <div class="ring" [style.--r]="ring.radius + 'px'" [style.--dur]="ring.duration + 's'">
+            @for (t of ring.techs; track t; let i = $index) {
+              <div class="slot" [style.--a]="(360 / ring.techs.length) * i + 'deg'">
+                <div class="counter">
+                  <app-tech-badge [id]="t" />
+                </div>
+              </div>
+            }
+          </div>
+        }
+        <div class="core">
+          <span class="core-mark">DT</span>
+          <span class="core-label mono">{{ catalog.totalHours }}h</span>
+        </div>
+      </div>
+
+      <div class="float-card fc1">
+        <app-icon name="award" [size]="18" />
+        <div>
+          <strong>{{ catalog.tracks.length }} trilhas</strong>
+          <span>100% concluídas</span>
+        </div>
+      </div>
+      <div class="float-card fc2">
+        <app-icon name="shield" [size]="18" />
+        <div>
+          <strong>Verificado</strong>
+          <span>por {{ catalog.profile.issuer }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <a href="#destaques" class="scroll-cue" aria-label="Rolar para os destaques">
+    <span class="mouse"><i></i></span>
+  </a>
+</section>

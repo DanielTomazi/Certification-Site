@@ -1,0 +1,203 @@
+<section class="page-head">
+  <div class="container">
+    <span class="kicker" appReveal>Catálogo completo</span>
+    <h1 appReveal [revealDelay]="60">Todos os <span class="serif-accent gradient-text">cursos</span></h1>
+    <p class="soft" appReveal [revealDelay]="120">
+      {{ catalog.courses.length }} certificados, {{ catalog.totalHours }} horas de estudo. Filtre, combine critérios e
+      compartilhe o link da sua busca.
+    </p>
+  </div>
+</section>
+
+<section class="container body">
+  <!-- Barra de ferramentas fixa -->
+  <div class="toolbar">
+    <label class="field search">
+      <app-icon name="search" />
+      <input
+        type="search"
+        placeholder="Buscar por curso, tecnologia, área ou trilha…"
+        [value]="searchText()"
+        (input)="onSearch($any($event.target).value)"
+        aria-label="Buscar cursos"
+        autocomplete="off"
+      />
+      @if (searchText()) {
+        <button type="button" class="clear" (click)="onSearch('')" aria-label="Limpar busca">
+          <app-icon name="close" [size]="14" />
+        </button>
+      }
+    </label>
+
+    <button
+      type="button"
+      class="btn btn--ghost filters-btn"
+      [class.on]="filtersOpen()"
+      (click)="filtersOpen.set(!filtersOpen())"
+      [attr.aria-expanded]="filtersOpen()"
+      aria-controls="advanced-filters"
+    >
+      <app-icon name="filter" [size]="16" /> Filtros
+      @if (advancedCount()) {
+        <span class="badge">{{ advancedCount() }}</span>
+      }
+    </button>
+
+    <label class="select-wrap">
+      <span class="sr-only">Ordenar</span>
+      <app-icon name="sort" [size]="16" />
+      <select [value]="filters().sort" (change)="setSort($any($event.target).value)">
+        @for (o of sortOptions; track o.id) {
+          <option [value]="o.id" [selected]="o.id === filters().sort">{{ o.label }}</option>
+        }
+      </select>
+      <app-icon name="chevron-down" [size]="14" class="chev" />
+    </label>
+
+    <div class="segmented view" role="group" aria-label="Modo de exibição">
+      <button type="button" [attr.aria-pressed]="filters().view === 'grid'" (click)="setView('grid')" aria-label="Grade">
+        <app-icon name="grid" [size]="16" />
+      </button>
+      <button type="button" [attr.aria-pressed]="filters().view === 'list'" (click)="setView('list')" aria-label="Lista">
+        <app-icon name="list" [size]="16" />
+      </button>
+    </div>
+  </div>
+
+  <!-- Áreas -->
+  <div class="chips" role="group" aria-label="Filtrar por área">
+    <button type="button" class="chip" [class.is-active]="!filters().area" (click)="setArea(null)">
+      Todas <span class="count">{{ catalog.courses.length }}</span>
+    </button>
+    @for (a of areaChips(); track a.id) {
+      <button
+        type="button"
+        class="chip"
+        [style.--c]="a.color"
+        [class.is-active]="filters().area === a.id"
+        [attr.aria-pressed]="filters().area === a.id"
+        (click)="setArea(a.id)"
+      >
+        <span class="dot"></span>{{ a.label }} <span class="count">{{ a.count }}</span>
+      </button>
+    }
+  </div>
+
+  <!-- Filtros avançados (painel expansível) -->
+  <div id="advanced-filters" class="advanced" [class.open]="filtersOpen()" [attr.inert]="filtersOpen() ? null : ''">
+    <div class="advanced-inner">
+      <div class="adv-block">
+        <h3>Tecnologia</h3>
+        <div class="tech-grid">
+          @for (t of techOptions; track t.id) {
+            <button
+              type="button"
+              class="tech-opt"
+              [class.is-active]="filters().tech === t.id"
+              [attr.aria-pressed]="filters().tech === t.id"
+              [style.--c]="t.color"
+              (click)="setTech(t.id)"
+            >
+              <app-tech-badge [id]="t.id" size="sm" />
+              <span>{{ t.label }}</span>
+            </button>
+          }
+        </div>
+      </div>
+
+      <div class="adv-row">
+        <div class="adv-block">
+          <h3>Ano de conclusão</h3>
+          <div class="segmented">
+            <button type="button" [attr.aria-pressed]="!filters().year" (click)="setYear(null)">Todos</button>
+            @for (y of yearsAvailable; track y) {
+              <button type="button" [attr.aria-pressed]="filters().year === y" (click)="setYear(y)">{{ y }}</button>
+            }
+          </div>
+        </div>
+
+        <div class="adv-block">
+          <h3>Trilha</h3>
+          <label class="select-wrap full">
+            <app-icon name="route" [size]="16" />
+            <select (change)="setTrack($any($event.target).value)" aria-label="Filtrar por trilha">
+              <option value="" [selected]="!filters().track">Todas as trilhas e avulsos</option>
+              <option value="avulso" [selected]="filters().track === 'avulso'">Cursos avulsos ({{ catalog.standaloneCount }})</option>
+              @for (t of catalog.tracks; track t.id) {
+                <option [value]="t.id" [selected]="filters().track === t.id">{{ t.shortName }} ({{ t.courses.length }})</option>
+              }
+            </select>
+            <app-icon name="chevron-down" [size]="14" class="chev" />
+          </label>
+        </div>
+
+        <div class="adv-block">
+          <h3>Agrupar</h3>
+          <div class="segmented">
+            @for (g of groupOptions; track g.id) {
+              <button type="button" [attr.aria-pressed]="filters().group === g.id" (click)="setGroup(g.id)">{{ g.label }}</button>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Resumo e filtros ativos -->
+  <div class="summary">
+    <p aria-live="polite">
+      <strong>{{ results().length }}</strong> de {{ catalog.courses.length }} cursos
+      <span class="sep">·</span> <strong>{{ resultHours() }}h</strong>
+    </p>
+    @if (tokens().length) {
+      <ul class="tokens">
+        @for (t of tokens(); track t.key) {
+          <li>
+            <button type="button" (click)="removeToken(t.key)" [attr.aria-label]="'Remover filtro ' + t.label">
+              {{ t.label }} <app-icon name="close" [size]="12" />
+            </button>
+          </li>
+        }
+        <li><button type="button" class="clear-all" (click)="clearAll()">Limpar tudo</button></li>
+      </ul>
+    }
+    <div class="summary-actions">
+      <button type="button" class="btn btn--subtle btn--sm" (click)="share.copyLink()">
+        <app-icon name="link" [size]="15" /> <span>Copiar link</span>
+      </button>
+      <button type="button" class="btn btn--subtle btn--sm" (click)="share.exportCsv(results())" [disabled]="!results().length">
+        <app-icon name="download" [size]="15" /> <span>CSV</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Resultados -->
+  @for (g of groups(); track g.key) {
+    @if (g.label) {
+      <h2 class="group-head">
+        <span>{{ g.label }}</span>
+        <span class="muted mono">{{ g.items.length }} cursos · {{ g.hours }}h</span>
+      </h2>
+    }
+    <div class="results" [class.list]="filters().view === 'list'">
+      @for (c of g.items; track c.slug; let i = $index) {
+        <app-course-card
+          [course]="c"
+          [query]="searchText()"
+          [layout]="filters().view"
+          [style.animation-delay.ms]="i < 18 ? i * 25 : 0"
+        />
+      }
+    </div>
+  } @empty {
+    <div class="empty">
+      <span class="empty-ico"><app-icon name="search" [size]="26" /></span>
+      <h3>Nenhum curso encontrado</h3>
+      <p class="soft">Ajuste a busca ou remova alguns filtros para ver mais resultados.</p>
+      <button type="button" class="btn btn--primary btn--sm" (click)="clearAll()">Limpar filtros</button>
+    </div>
+  }
+</section>
+
+<!-- Painel de detalhes do curso (rota filha /cursos/:slug) -->
+<router-outlet />

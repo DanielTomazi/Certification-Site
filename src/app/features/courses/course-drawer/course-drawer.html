@@ -1,0 +1,131 @@
+@if (course(); as c) {
+  <div class="backdrop" (click)="close()"></div>
+
+  <aside
+    #panel
+    class="sheet-panel"
+    role="dialog"
+    aria-modal="true"
+    [attr.aria-label]="c.title"
+    tabindex="-1"
+    [style.--c]="tech()!.color"
+    [class.dragging]="dragging()"
+    [style.transform]="dragY() ? 'translateY(' + dragY() + 'px)' : null"
+  >
+    <!-- Alça e barra superior (arrastar para fechar no celular) -->
+    <div
+      class="top"
+      (pointerdown)="onDragStart($event)"
+      (pointermove)="onDragMove($event)"
+      (pointerup)="onDragEnd()"
+      (pointercancel)="onDragEnd()"
+    >
+      <span class="handle" aria-hidden="true"></span>
+      <div class="top-row">
+        <span class="muted mono small">{{ position().n }} / {{ position().total }}</span>
+        <div class="nav">
+          <button type="button" class="btn btn--subtle btn--icon" (click)="go(neighbors().prev?.slug)" [disabled]="!neighbors().prev" aria-label="Curso anterior">
+            <app-icon name="chevron-left" />
+          </button>
+          <button type="button" class="btn btn--subtle btn--icon" (click)="go(neighbors().next?.slug)" [disabled]="!neighbors().next" aria-label="Próximo curso">
+            <app-icon name="chevron-right" />
+          </button>
+          <button type="button" class="btn btn--subtle btn--icon" (click)="close()" aria-label="Fechar">
+            <app-icon name="close" />
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="content">
+      <!-- Cabeçalho do curso -->
+      <header class="hero" [attr.data-key]="c.slug">
+        <div class="hero-glow" aria-hidden="true"></div>
+        <app-tech-badge [id]="c.tech" size="xl" />
+        <div class="tags">
+          <span class="pill" [style.--c]="area()!.color">{{ area()!.label }}</span>
+          <span class="status"><app-icon name="check" [size]="12" /> Concluído</span>
+        </div>
+        <h2>{{ c.title }}</h2>
+      </header>
+
+      <!-- Dados -->
+      <dl class="facts">
+        <div>
+          <dt><app-icon name="calendar" [size]="15" /> Conclusão</dt>
+          <dd>{{ fmt(c.end) }}</dd>
+        </div>
+        <div>
+          <dt><app-icon name="clock" [size]="15" /> Carga horária</dt>
+          <dd>{{ c.hours }} horas</dd>
+        </div>
+        <div>
+          <dt><app-icon name="flag" [size]="15" /> Início</dt>
+          <dd>{{ fmt(c.start) }}</dd>
+        </div>
+        <div>
+          <dt><app-icon name="trend" [size]="15" /> Duração</dt>
+          <dd>{{ duration() === 1 ? 'Concluído em 1 dia' : duration() + ' dias' }}</dd>
+        </div>
+        <div class="wide">
+          <dt><app-icon name="zap" [size]="15" /> Tecnologia</dt>
+          <dd>{{ tech()!.label }}</dd>
+        </div>
+      </dl>
+
+      <!-- Posição na trilha -->
+      @if (track(); as t) {
+        <section class="block">
+          <div class="block-head">
+            <h3>Parte da trilha</h3>
+            <a [routerLink]="['/trilhas', t.id]" class="link">Ver trilha <app-icon name="arrow-right" [size]="14" /></a>
+          </div>
+          <p class="track-name">{{ t.name }}</p>
+          <ol class="steps">
+            @for (s of t.courses; track s.slug; let i = $index) {
+              <li [class.current]="s.slug === c.slug" [class.done]="i < stepIndex()">
+                <button type="button" (click)="go(s.slug)" [attr.aria-current]="s.slug === c.slug ? 'step' : null">
+                  <span class="step-dot">{{ i + 1 }}</span>
+                  <span class="step-title">{{ s.title }}</span>
+                  <span class="step-h mono">{{ s.hours }}h</span>
+                </button>
+              </li>
+            }
+          </ol>
+        </section>
+      } @else {
+        <section class="block standalone">
+          <app-icon name="sparkles" [size]="18" />
+          <p>Curso avulso, feito fora de uma trilha para aprofundar um tema específico.</p>
+        </section>
+      }
+
+      <!-- Relacionados -->
+      @if (related().length) {
+        <section class="block">
+          <div class="block-head"><h3>Cursos relacionados</h3></div>
+          <ul class="related">
+            @for (r of related(); track r.slug) {
+              <li>
+                <button type="button" (click)="go(r.slug)">
+                  <app-tech-badge [id]="r.tech" size="sm" />
+                  <span class="r-title">{{ r.title }}</span>
+                  <app-icon name="chevron-right" [size]="16" />
+                </button>
+              </li>
+            }
+          </ul>
+        </section>
+      }
+    </div>
+
+    <footer class="actions">
+      <a class="btn btn--primary" [href]="catalog.profile.certificateUrl" target="_blank" rel="noopener">
+        <app-icon name="shield" /> Verificar certificado
+      </a>
+      <button type="button" class="btn btn--ghost btn--icon" (click)="copy()" aria-label="Copiar link deste curso">
+        <app-icon name="link" />
+      </button>
+    </footer>
+  </aside>
+}

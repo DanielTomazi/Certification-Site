@@ -1,0 +1,383 @@
+.small {
+  font-size: 13px;
+}
+
+.page-head {
+  padding: calc(var(--header-h) + clamp(48px, 8vw, 96px)) 0 clamp(32px, 5vw, 48px);
+
+  .kicker {
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent-soft);
+  }
+
+  h1 {
+    margin-top: 12px;
+    font-size: clamp(2.4rem, 6vw, 4rem);
+    font-weight: 800;
+    letter-spacing: -0.045em;
+    line-height: 1.05;
+  }
+
+  .serif-accent {
+    font-size: 1.1em;
+  }
+
+  > .container > p {
+    margin-top: 16px;
+    max-width: 620px;
+    font-size: 1.075rem;
+  }
+}
+
+/* ---------- Números ---------- */
+.facts {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin-top: 40px;
+}
+
+.fact {
+  display: grid;
+  gap: 2px;
+  padding: 20px;
+  border-radius: var(--radius-lg);
+  background: var(--glass);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--border-strong);
+
+  strong {
+    margin-top: 14px;
+    font-size: 2rem;
+    letter-spacing: -0.04em;
+    line-height: 1.1;
+  }
+}
+
+.fact-ico {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  color: #fff;
+  background: var(--accent-grad);
+}
+
+.fact-label {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.fact-hint {
+  font-size: 12.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---------- Painéis ---------- */
+.block {
+  padding-bottom: 20px;
+}
+
+.two {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 20px;
+}
+
+.panel {
+  min-width: 0;
+}
+
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 22px;
+}
+
+.skeleton {
+  border-radius: 12px;
+  background: linear-gradient(90deg, var(--surface-2) 25%, var(--surface-3) 50%, var(--surface-2) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+
+/* ---------- Barras de tecnologia ---------- */
+.tech-bars {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px 32px;
+
+  a {
+    display: grid;
+    grid-template-columns: 210px 1fr 44px 64px;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    font-size: 14px;
+    transition: background-color 0.2s;
+
+    &:hover {
+      background: var(--surface-2);
+
+      .tb-fill {
+        filter: brightness(1.2);
+      }
+    }
+  }
+}
+
+.tb-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tb-track {
+  height: 8px;
+  border-radius: 99px;
+  background: var(--surface-3);
+  overflow: hidden;
+}
+
+.tb-fill {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--c), color-mix(in srgb, var(--c) 50%, white));
+  transition: width 1.1s var(--ease) calc(var(--i) * 40ms), filter 0.2s;
+}
+
+.panel.is-visible .tb-fill {
+  width: var(--w);
+}
+
+.tb-val {
+  text-align: right;
+  font-size: 13px;
+}
+
+.tb-count {
+  font-size: 12px;
+  text-align: right;
+}
+
+/* ---------- Anos ---------- */
+.years {
+  position: relative;
+  display: grid;
+  gap: 24px;
+
+  &::before {
+    content: '';
+    position: absolute;
+    left: 107px;
+    top: 24px;
+    bottom: 24px;
+    width: 2px;
+    background: linear-gradient(var(--accent), var(--accent-2), transparent);
+    opacity: 0.5;
+  }
+}
+
+.year {
+  display: grid;
+  grid-template-columns: 130px 1fr;
+  gap: 20px;
+}
+
+.year-side {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding-top: 18px;
+}
+
+.year-num {
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.6;
+}
+
+.node {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-right: 0;
+  border-radius: 50%;
+  color: var(--accent-soft);
+  background: var(--bg);
+  border: 2px solid var(--accent);
+  box-shadow: 0 0 0 6px var(--bg);
+}
+
+.year-card {
+  padding: 24px;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.year-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+
+  strong {
+    color: var(--text);
+  }
+}
+
+.year-nums {
+  display: flex;
+  gap: 14px;
+  flex: none;
+  font-size: 13.5px;
+  color: var(--text-soft);
+
+  b {
+    color: var(--text);
+  }
+}
+
+.milestones {
+  display: grid;
+  gap: 8px;
+  margin-top: 16px;
+
+  li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 14px;
+    color: var(--text-soft);
+
+    app-icon {
+      margin-top: 3px;
+      color: var(--warning);
+    }
+
+    a:hover strong {
+      color: var(--accent-soft);
+    }
+
+    strong {
+      color: var(--text);
+      transition: color 0.2s;
+    }
+  }
+}
+
+.year-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.tag {
+  --c: var(--accent);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  font-weight: 500;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+
+  i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--c);
+  }
+
+  em {
+    font-style: normal;
+    font-size: 11.5px;
+    color: var(--text-muted);
+  }
+}
+
+/* ---------- Responsivo ---------- */
+@media (max-width: 1000px) {
+  .facts {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .two {
+    grid-template-columns: 1fr;
+  }
+
+  .tech-bars {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .fact strong {
+    font-size: 1.6rem;
+  }
+
+  .tech-bars a {
+    grid-template-columns: 1fr 44px;
+    row-gap: 6px;
+  }
+
+  .tb-track {
+    grid-column: 1 / -1;
+    order: 3;
+  }
+
+  .tb-count {
+    display: none;
+  }
+
+  .years::before {
+    left: 21px;
+  }
+
+  .year {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .year-side {
+    flex-direction: row-reverse;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 14px;
+    padding-top: 0;
+  }
+
+  .year-head {
+    flex-direction: column;
+  }
+
+  .year-card {
+    margin-left: 0;
+  }
+}

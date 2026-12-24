@@ -1,0 +1,84 @@
+<div class="bento">
+  <!-- Horas acumuladas -->
+  <article class="tile t-hours" appSpotlight appReveal>
+    <header>
+      <span class="label"><app-icon name="trend" [size]="15" /> Horas acumuladas</span>
+      <span class="muted mono small">{{ years }}</span>
+    </header>
+    <div class="big mono"><span [appCountUp]="catalog.totalHours"></span><small>h</small></div>
+    <p class="soft">de estudo comprovado em {{ catalog.courses.length }} certificados.</p>
+    <svg class="spark" viewBox="0 0 300 110" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="spark-fill" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#7c6cff" stop-opacity="0.45" />
+          <stop offset="1" stop-color="#7c6cff" stop-opacity="0" />
+        </linearGradient>
+        <linearGradient id="spark-line" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#7c6cff" />
+          <stop offset="1" stop-color="#22d3ee" />
+        </linearGradient>
+      </defs>
+      <path [attr.d]="spark().area" fill="url(#spark-fill)" />
+      <path [attr.d]="spark().line" class="spark-line" pathLength="1" />
+    </svg>
+    <a routerLink="/jornada" class="tile-link">Ver jornada completa <app-icon name="arrow-right" [size]="14" /></a>
+  </article>
+
+  <!-- Tecnologia principal -->
+  <article class="tile t-tech" appSpotlight appReveal [revealDelay]="80" [style.--c]="catalog.tech[topTech.id].color">
+    <span class="label"><app-icon name="zap" [size]="15" /> Tecnologia principal</span>
+    <div class="tech-row">
+      <app-tech-badge [id]="topTech.id" size="lg" />
+      <div>
+        <strong class="tech-name">{{ catalog.tech[topTech.id].label }}</strong>
+        <span class="muted">{{ topTech.count }} cursos · {{ topTech.hours }}h</span>
+      </div>
+    </div>
+    <div class="meter"><span [style.width.%]="topTechShare"></span></div>
+    <span class="muted small">{{ topTechShare }}% de toda a carga horária</span>
+  </article>
+
+  <!-- Mês mais intenso -->
+  <article class="tile t-peak" appSpotlight appReveal [revealDelay]="160">
+    <span class="label"><app-icon name="target" [size]="15" /> Mês mais intenso</span>
+    <div class="big mono">{{ peak.hours }}<small>h</small></div>
+    <p class="soft">em <strong>{{ peak.label }}</strong>, com {{ peak.count }} cursos concluídos.</p>
+  </article>
+
+  <!-- Distribuição por área -->
+  <article class="tile t-areas" appSpotlight appReveal [revealDelay]="80">
+    <span class="label"><app-icon name="layers" [size]="15" /> Distribuição por área</span>
+    <div class="stack" role="img" aria-label="Distribuição de horas por área">
+      @for (a of areaBars; track a.id) {
+        <span [style.flex-grow]="a.hours" [style.background]="a.area.color" [attr.title]="a.area.label + ': ' + a.hours + 'h'"></span>
+      }
+    </div>
+    <ul class="legend">
+      @for (a of areaBars; track a.id) {
+        <li>
+          <i [style.background]="a.area.color"></i>
+          <span>{{ a.area.label }}</span>
+          <b class="mono">{{ a.pct.toFixed(0) }}%</b>
+        </li>
+      }
+    </ul>
+  </article>
+
+  <!-- Último curso -->
+  <a class="tile t-latest" appSpotlight appReveal [revealDelay]="160" [routerLink]="['/cursos', latest.slug]" [style.--c]="catalog.tech[latest.tech].color">
+    <span class="label"><app-icon name="sparkles" [size]="15" /> Conclusão mais recente</span>
+    <app-tech-badge [id]="latest.tech" />
+    <h3>{{ latest.title }}</h3>
+    <span class="muted small">{{ latestDate }} · {{ latest.hours }}h</span>
+  </a>
+
+  <!-- Verificação -->
+  <a class="tile t-verify" appSpotlight appReveal [revealDelay]="240" [href]="catalog.profile.certificateUrl" target="_blank" rel="noopener">
+    <span class="seal"><app-icon name="shield" [size]="26" /></span>
+    <div>
+      <strong>Certificados verificáveis</strong>
+      <span class="soft">Emitidos pela {{ catalog.profile.issuer }}. Clique para conferir o documento oficial.</span>
+    </div>
+    <app-icon name="arrow-up-right" class="corner" />
+  </a>
+</div>

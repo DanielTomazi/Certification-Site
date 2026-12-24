@@ -1,0 +1,40 @@
+<a class="card" [routerLink]="['/trilhas', track().id]" appSpotlight [tilt]="5" [style.--c]="color()">
+  <div class="glow" aria-hidden="true"></div>
+
+  <div class="top">
+    <app-tech-badge [id]="track().tech" size="lg" />
+    <div class="ring" [attr.aria-label]="'Trilha concluída, ' + track().hours + ' horas'">
+      <svg viewBox="0 0 64 64">
+        <circle cx="32" cy="32" r="26" class="bg" />
+        <circle
+          cx="32"
+          cy="32"
+          r="26"
+          class="fg"
+          [attr.stroke-dasharray]="circumference"
+          [attr.stroke-dashoffset]="circumference * (1 - share())"
+        />
+      </svg>
+      <span class="ring-val mono">{{ track().hours }}<small>h</small></span>
+    </div>
+  </div>
+
+  <span class="status"><app-icon name="check" [size]="12" /> Concluída</span>
+  <h3>{{ track().name }}</h3>
+  <p>{{ track().description }}</p>
+
+  <ul class="skills">
+    @for (s of track().skills.slice(0, 4); track s) {
+      <li>{{ s }}</li>
+    }
+    @if (track().skills.length > 4) {
+      <li class="more">+{{ track().skills.length - 4 }}</li>
+    }
+  </ul>
+
+  <div class="foot">
+    <span><app-icon name="book" [size]="14" /><strong>{{ track().courses.length }}</strong> cursos</span>
+    <span><app-icon name="calendar" [size]="14" />{{ period() }}</span>
+    <span class="go"><app-icon name="arrow-right" [size]="16" /></span>
+  </div>
+</a>

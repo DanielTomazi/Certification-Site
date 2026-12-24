@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <title>Daniel Tomazi de Oliveira · Certificações</title>
+  <base href="/">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Portfólio de certificações de Daniel Tomazi de Oliveira: trilhas, cursos, competências e jornada de aprendizado em desenvolvimento de software.">
+  <meta name="theme-color" content="#07080d">
+  <meta property="og:title" content="Daniel Tomazi de Oliveira · Certificações">
+  <meta property="og:description" content="Trilhas, cursos, competências e jornada de aprendizado em desenvolvimento de software.">
+  <meta property="og:type" content="website">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;700&display=swap">
+
+  <script>
+    // Aplica o tema salvo antes da renderização, evitando o "piscar" de tema
+    (function () {
+      try {
+        var saved = localStorage.getItem('theme');
+        var theme = saved || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+        document.documentElement.setAttribute('data-theme', theme);
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <app-root></app-root>
+  <noscript>Este site precisa de JavaScript para funcionar.</noscript>
+</body>
+</html>
